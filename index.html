@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industrial Masonry Studio</title>
+<link rel="stylesheet" href="./studio.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="mark" aria-hidden="true">▥</div><div><h1>Industrial Masonry Studio</h1><p>แบบจำลองงานก่ออิฐ · Phase 04</p></div><output id="health" aria-live="polite">กำลังโหลดโมเดล</output></header>
+<main>
+<section class="viewer" aria-label="โมเดลอาคารสามมิติ">
+<div id="model"></div>
+<div class="viewtop"><span id="viewName">Isometric</span><button id="resetCamera">กลับมุมเดิม</button></div>
+<div class="views" aria-label="มุมกล้อง"></div>
+</section>
+<aside>
+<section class="card">
+<h2>ลำดับก่อสร้าง <small>Construction</small></h2>
+<div class="stages" id="stages">
+<button data-stage="0">ก่อนก่อ</button><button data-stage="1">กำลังก่อ</button>
+<button data-stage="2">ก่อเสร็จ</button><button data-stage="3">ฉาบแล้ว</button><button data-stage="4">ติดตั้งคิ้วบัว</button><button data-stage="5">ตกแต่งเสร็จ</button>
+</div>
+<label for="progress" class="split"><span>ความคืบหน้า</span><output id="pieceCount">0 / 168</output></label>
+<input id="progress" type="range" min="0" max="100" value="0" step="0.001">
+<div class="row"><button id="play">เล่น</button><button id="pause">พัก</button><button id="reset">เริ่มใหม่</button><select id="speed" aria-label="ความเร็ว"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></div>
+</section>
+<section class="card">
+<h2>บรรยากาศและแสง <small>Lighting</small></h2>
+<div class="row"><button id="day">กลางวัน</button><button id="night">กลางคืน</button><button id="cinema">Cinema</button></div>
+<div class="row"><button id="allOn">เปิดทั้งคู่</button><button id="allOff">ปิดทั้งคู่</button><button id="tube1">T8 · 1</button><button id="tube2">T8 · 2</button></div>
+<label class="split" for="brightness">ความสว่าง T8 <output id="level">100%</output></label><input id="brightness" type="range" min="0" max="150" value="100">
+</section>
+<section class="card">
+<h2>อุปกรณ์ <small>Equipment</small></h2>
+<div class="row"><button id="cabinet">เปิดตู้ดับเพลิง</button><button id="power">เปิด TV</button></div>
+<details id="media"><summary>เล่นวิดีโอจากเครื่อง</summary>
+<label class="file">เลือก MP4 <input id="file" type="file" accept="video/mp4,.mp4"></label>
+<div id="filename" class="fileName">ยังไม่ได้เลือกไฟล์</div>
+<div class="row"><button id="vplay">เล่น</button><button id="vpause">พัก</button><button id="vstop">หยุด</button><button id="replay">เล่นซ้ำ</button></div>
+<label class="split" for="seek">เวลา <output id="time">0:00 / 0:00</output></label><input id="seek" type="range" min="0" max="1000" value="0">
+<label for="volume">ระดับเสียง</label><input id="volume" type="range" min="0" max="1" step=".01" value=".7">
+<div class="row"><label><input id="mute" type="checkbox"> ปิดเสียง</label><label><input id="loop" type="checkbox"> เล่นวน</label></div>
+</details>
+</section>
+<section class="card">
+<h2>ข้อมูลวิศวกรรม <small>Engineering &amp; BOM</small></h2>
+<dl class="engFacts">
+ <div><dt>ช่องก่อใหญ่</dt><dd>376 × 244 ซม.</dd></div>
+ <div><dt>ช่องก่อเล็ก</dt><dd>129 × 244 ซม.</dd></div>
+ <div><dt>ร่องปูน</dt><dd>20 มม.</dd></div>
+ <div><dt>พื้นที่ก่อรวม</dt><dd>12.322 ตร.ม.</dd></div>
+ <div><dt>พื้นที่ฉาบสองด้าน</dt><dd>24.644 ตร.ม.</dd></div>
+</dl>
+<h3 class="requisition">ยอดเสนอเบิก <small>Proposed Material Requisition</small></h3>
+<dl class="engFacts">
+ <div><dt>อิฐบล็อกกลวง</dt><dd>165 ก้อน</dd></div>
+ <div><dt>ปูนก่อ</dt><dd>6 ถุง</dd></div>
+ <div><dt>ปูนฉาบ</dt><dd>13 ถุง</dd></div>
+</dl>
+<h3 class="requisition">งานตกแต่งภายนอก <small>Exterior Decoration</small></h3>
+<dl class="engFacts"><div><dt>คิ้วบัว PU 35 × 21 × 2,400 มม.</dt><dd>10 เส้น</dd></div>
+<div><dt>กาวติดตั้ง PU ภายนอก</dt><dd>รอยืนยันผู้ผลิต</dd></div>
+<div><dt>วัสดุยาแนวภายนอก</dt><dd>รอยืนยันผู้ผลิต</dd></div>
+<div><dt>สีป้องกันภายนอก</dt><dd>ตามข้อกำหนดผู้ผลิต</dd></div></dl>
+<p class="drawingNote">แบบเสนออนุมัติ รอยืนยันการทนแดด ฝน และ UV ก่อนจัดซื้อหรือติดตั้งจริง</p><details id="bom">
+ <summary>รายละเอียดการคำนวณ <small>Engineering Calculation Details</small></summary><p>คิ้วบัวร่น 5 มม. ขนาดกรอบนอก 3,750 × 2,430 และ 1,280 × 2,430 มม. รวมด้านยาว 19.780 ม. รวมเผื่อ 10% 21.758 ม. แผนตัด 10 เส้น ตรวจแยกตามเส้นและเผื่อใบตัดกับการแต่งปลาย 15 มม. ต่อเส้น</p>
+ <table><thead><tr><th>ชุดอ้างอิง</th><th>อิฐ</th><th>ปูนก่อ</th><th>ปูนฉาบ</th></tr></thead>
+ <tbody><tr><td>Original Planning Reference</td><td>165</td><td>5</td><td>11</td></tr>
+ <tr><td>Geometry Estimate</td><td>162</td><td>6</td><td>13</td></tr></tbody></table>
+ <p>พื้นที่ก่อ (3.760 + 1.290) × 2.440 = 12.322 ตร.ม. พื้นที่ฉาบ 2 × 12.322 = 24.644 ตร.ม.</p>
+ <p>อิฐเต็ม 110 ก้อน และชิ้นตัด 58 ชิ้นจากอิฐต้นทาง 41 ก้อน รวมก่อนเผื่อ 151 ก้อน เผื่อ 7% ปัดขึ้นเป็น 11 ก้อน รวม 162 ก้อน</p>
+ <p>ปูนก่อจาก Geometry 0.132700 ลบ.ม. × 1,000 × 1.10 ÷ 28 ลิตรต่อถุง = 5.21 ถุง ปัดขึ้นเป็น 6 ถุง ไม่รวมปูนที่ไหลเข้าช่องกลวง</p>
+ <p>สูตรร่องปูนเดิม A × 0.070 × [1 − (0.390 × 0.190) ÷ (0.410 × 0.210)] ให้ 0.120215 ลบ.ม. ซึ่งเป็นค่าจากโมดูลอิฐมาตรฐาน ปริมาตร Geometry นับรอยต่อรอบช่องและแถวตัดด้วย</p>
+ <p>ปูนฉาบสมมติ 12 มม. ต่อด้าน · 24.644 × 0.012 = 0.295728 ลบ.ม. × 1,000 × 1.10 ÷ 26 ลิตรต่อถุง = 12.51 ถุง ปัดขึ้นเป็น 13 ถุง</p>
+ <p>ปูนทั้งสองชนิดเผื่อ 10% ต้องยืนยันผลผลิตต่อถุงจากผลิตภัณฑ์จริง รอตรวจรับทางวิศวกรรม</p>
+</details>
+</section>
+<section class="card" id="puCard">
+<h2>ตกแต่งภายนอก <small>Exterior Decoration</small></h2>
+<label><input type="checkbox" id="puVisibility" checked> แสดงคิ้วบัว PU</label>
+<label class="split" for="puProgress"><span>ลำดับติดตั้ง</span><output id="puStep">รอขั้นตอนฉาบ</output></label>
+<input type="range" id="puProgress" min="0" max="100" value="0" step=".1">
+<div class="row"><button id="puPlay">เล่น</button><button id="puPause">พัก</button><button id="puReset">เริ่มใหม่</button><button id="puDetail">ดูคิ้วบัว</button></div>
+<div class="row"><button id="puBefore">ก่อนตกแต่ง</button><button id="puAfter">หลังตกแต่ง</button></div>
+</section><section class="card" id="drawingCard">
+<h2>แบบเสนออนุมัติ <small>Engineering Drawing</small></h2>
+<p class="drawingNote">แบบเสนออนุมัติ · ตำแหน่งตู้แสดงเพื่ออ้างอิงในโมเดล</p><label for="sheetSelect">เลือกแผ่น</label>
+<select id="sheetSelect"><option>A-01</option><option>A-02</option><option>A-03</option><option>A-04</option></select>
+<div class="row">
+<button id="previewDrawing">Preview Drawing</button>
+<a class="drawLink" id="downloadPdf" href="./engineering-approval-drawings.pdf" download>Download PDF</a>
+<button id="printDrawing">Print A3</button>
+</div>
+<dialog id="drawingDialog"><div class="drawbar"><b>Engineering Drawing</b><button id="closeDrawing">ปิด</button></div><iframe id="sheetPreview" title="แบบวิศวกรรม A3"></iframe></dialog>
+</section>
+</aside>
+</main>
+<script type="module" src="./studio.js"></script>
+<script type="module" src="./drawings-ui.js"></script></body></html>
+
+
+
+
+
+
+
