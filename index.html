@@ -7,14 +7,35 @@
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="mark" aria-hidden="true">▥</div><div><h1>Industrial Masonry Studio</h1><p>แบบจำลองงานก่ออิฐ · Phase 04</p></div><output id="health" aria-live="polite">กำลังโหลดโมเดล</output></header>
+<header><div class="mark" aria-hidden="true">▥</div><div><h1>โครงการปรับปรุงบริเวณบอร์ดประชาสัมพันธ์ อาคารแอดมิน</h1><p>Industrial Masonry Studio V2 · Developed by แผนกซ่อมสร้าง</p></div><output id="health" aria-live="polite">กำลังโหลดโมเดล</output></header>
 <main>
 <section class="viewer" aria-label="โมเดลอาคารสามมิติ">
 <div id="model"></div>
 <div class="viewtop"><span id="viewName">Isometric</span><button id="resetCamera">กลับมุมเดิม</button></div>
 <div class="views" aria-label="มุมกล้อง"></div>
 </section>
-<aside>
+<aside><section class="card"><h2>ทางเลือกวัสดุ <small>Design Selection</small></h2>
+<label for="designChoice">Design</label> <select id="designChoice"><option value="A">A · PU Moulding</option><option value="B">B · Full WPC Wall Panel</option></select></section>
+<section class="card" id="wpcStudio" hidden>
+<h2>จำลองติดตั้ง WPC <small>Installation Simulation</small></h2>
+<label for="wpcProgress"><output id="wpcStage"></output></label><input id="wpcProgress" type="range" min="0" max="100" step=".01" value="0">
+<div class="row"><button id="wpcPlay">เล่น</button><button id="wpcPause">พัก</button><button id="wpcReset">เริ่มใหม่</button><button id="wpcPrev">ย้อน</button><button id="wpcNext">ถัดไป</button>
+<select id="wpcSpeed" aria-label="ความเร็ว"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="row"><button id="wpcComplete">ติดตั้งครบ</button><button id="wpcDetail">Bottom Joint</button><button id="wpcProfile">WPC Profile</button><button id="wpcCorner">L Trim Corner</button><button id="wpcOverview">WPC Isometric</button></div>
+<p id="partInfo" aria-live="polite">คลิกชิ้นที่เห็นบนโมเดลเพื่อดู Part ID</p>
+<details><summary>Material Tracking</summary><div id="wpcTrack"></div><p>Stock แผ่นและตัวจบรวมกัน เศษจากแผ่นที่เริ่มใช้เป็นเศษตามแผน O1/O2 อาจใช้ stock ร่วมกัน</p></details>
+<details><summary>Cutting Plan · 5 mm kerf assumed</summary><p>ก่อนเผื่อสำรอง: พื้นที่ติดตั้งใช้ 93.35% ของ stock แผ่น และความยาวใช้ 85.60% ของ stock ตัวจบ ส่วนต่างรวมเศษใช้ซ้ำและรอยใบตัด</p><div id="wpcCuts"></div></details>
+<details><summary>Material Cost &amp; Adhesive Estimate</summary>
+<label>Panel ฿ <input id="pricePanel" type="number" min="0" step=".01" value="106.46"></label>
+<label>Trim ฿ <input id="priceTrim" type="number" min="0" step=".01" value="81.71"></label>
+<label>Adhesive ฿ <input id="priceGlue" type="number" min="0" step=".01" value="112.54"></label>
+<p id="wpcMoney"></p><p>ราคาอ้างอิงที่ผู้ใช้ให้มา ไม่รวมงานก่อ ค่าแรง และขนส่ง ฝั่ง A ยังไม่มีราคาอ้างอิง</p>
+<label>Bead diameter mm <input id="beadDiameter" type="number" min="0" step=".1" value="5"></label>
+<label>Panel lines <input id="panelBeads" type="number" min="0" value="2"></label>
+<label>Trim lines <input id="trimBeads" type="number" min="0" value="1"></label>
+<label>Allowance % <input id="glueLoss" type="number" min="0" value="25"></label>
+<p id="wpcAdhesive"></p></details>
+</section>
 <section class="card">
 <h2>ลำดับก่อสร้าง <small>Construction</small></h2>
 <div class="stages" id="stages">
@@ -54,17 +75,17 @@
 </dl>
 <h3 class="requisition">ยอดเสนอเบิก <small>Proposed Material Requisition</small></h3>
 <dl class="engFacts">
- <div><dt>อิฐบล็อกกลวง</dt><dd>165 ก้อน</dd></div>
- <div><dt>ปูนก่อ</dt><dd>6 ถุง</dd></div>
- <div><dt>ปูนฉาบ</dt><dd>13 ถุง</dd></div>
+ <div><dt>อิฐบล็อกกลวง</dt><dd>180 ก้อน</dd></div>
+ <div><dt>ปูนก่อ</dt><dd>7 ถุง</dd></div>
+ <div><dt>ปูนฉาบ</dt><dd>15 ถุง</dd></div>
 </dl>
-<h3 class="requisition">งานตกแต่งภายนอก <small>Exterior Decoration</small></h3>
-<dl class="engFacts"><div><dt>คิ้วบัว PU 35 × 21 × 2,400 มม.</dt><dd>10 เส้น</dd></div>
+<div id="puBom"><h3 class="requisition">งานตกแต่งภายนอก <small>Exterior Decoration</small></h3>
+<dl class="engFacts"><div><dt>คิ้วบัว PU 35 × 21 × 2,400 มม.</dt><dd>12 เส้น</dd></div>
 <div><dt>กาวติดตั้ง PU ภายนอก</dt><dd>รอยืนยันผู้ผลิต</dd></div>
 <div><dt>วัสดุยาแนวภายนอก</dt><dd>รอยืนยันผู้ผลิต</dd></div>
 <div><dt>สีป้องกันภายนอก</dt><dd>ตามข้อกำหนดผู้ผลิต</dd></div></dl>
-<p class="drawingNote">แบบเสนออนุมัติ รอยืนยันการทนแดด ฝน และ UV ก่อนจัดซื้อหรือติดตั้งจริง</p><details id="bom">
- <summary>รายละเอียดการคำนวณ <small>Engineering Calculation Details</small></summary><p>คิ้วบัวร่น 5 มม. ขนาดกรอบนอก 3,750 × 2,430 และ 1,280 × 2,430 มม. รวมด้านยาว 19.780 ม. รวมเผื่อ 10% 21.758 ม. แผนตัด 10 เส้น ตรวจแยกตามเส้นและเผื่อใบตัดกับการแต่งปลาย 15 มม. ต่อเส้น</p>
+<p class="drawingNote">แบบเสนออนุมัติ รอยืนยันการทนแดด ฝน และ UV ก่อนจัดซื้อหรือติดตั้งจริง</p></div><div id="wpcBom" hidden><h3 class="requisition">WPC · Preliminary Procurement</h3><p>WPC 52 แผ่น · ตัวจบ 10 เส้น · กาว TOA 320 ml 18 หลอด</p><p>งานก่อ: 168 ชิ้นติดตั้ง (110 ก้อนเต็ม + 58 ชิ้นตัดจากอิฐต้นทาง 41 ก้อน) ส่วน 180 ก้อนคือยอดเสนอซื้อ</p><p>แผนตัดใช้ 44 + สำรอง 8 แผ่น และตัวจบ 8 + สำรอง 2 เส้น กาว 15 หลอดจากค่าประมาณ ยังรอยืนยันรุ่นสินค้า ระยะปิดผิว และการใช้ภายนอก</p></div><div id="materialAllowance"></div><details id="bom">
+ <summary>รายละเอียดการคำนวณ <small>Engineering Calculation Details</small></summary><p class="puCalc">คิ้วบัวร่น 5 มม. ขนาดกรอบนอก 3,750 × 2,430 และ 1,280 × 2,430 มม. รวมด้านยาว 19.780 ม. รวมเผื่อ 10% 21.758 ม. แผนตัด 10 เส้น ตรวจแยกตามเส้นและเผื่อใบตัดกับการแต่งปลาย 15 มม. ต่อเส้น</p>
  <table><thead><tr><th>ชุดอ้างอิง</th><th>อิฐ</th><th>ปูนก่อ</th><th>ปูนฉาบ</th></tr></thead>
  <tbody><tr><td>Original Planning Reference</td><td>165</td><td>5</td><td>11</td></tr>
  <tr><td>Geometry Estimate</td><td>162</td><td>6</td><td>13</td></tr></tbody></table>
@@ -96,8 +117,9 @@
 </section>
 </aside>
 </main>
-<script type="module" src="./studio.js"></script>
+<script type="module" src="./material-allowance.js"></script><script type="module" src="./studio.js"></script>
 <script type="module" src="./drawings-ui.js"></script></body></html>
+
 
 
 
