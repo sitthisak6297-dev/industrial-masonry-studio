@@ -1,0 +1,8 @@
+﻿Material,Unit,Planned,Reserve,Proposed,Basis
+Hollow concrete block 70 mm,pcs,151,29,180,Existing planned basis
+Masonry mortar,bags,6,1,7,Existing planned basis
+Plastering mortar,bags,13,2,15,Existing planned basis
+PU moulding 35 × 21 × 2400 mm,pcs,10,2,12,Existing planned basis
+Exterior PU-compatible adhesive,TBC,,,,ceil(confirmed baseline × 1.20)
+Exterior joint sealant,TBC,,,,ceil(confirmed baseline × 1.20)
+Exterior protective paint (if specified),TBC,,,,ceil(confirmed baseline × 1.20)
